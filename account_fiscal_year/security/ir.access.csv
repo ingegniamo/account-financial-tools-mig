@@ -1,3 +1,5 @@
 id,name,model_id:id,group_id:id,operation,domain
+access_account_fiscal_year_readonly,account.fiscal.year.readonly,model_account_fiscal_year,account.group_account_readonly,r,
+access_account_fiscal_year_billing,account.fiscal.year.billing,model_account_fiscal_year,account.group_account_invoice,r,
 access_account_fiscal_year_user,account.fiscal.year.user,model_account_fiscal_year,account.group_account_user,r,
 access_account_fiscal_year_manager,account.fiscal.year.manager,model_account_fiscal_year,account.group_account_manager,crud,

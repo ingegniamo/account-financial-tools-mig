@@ -1,5 +1,5 @@
-from odoo import fields
-from odoo.tests import common
+from odoo import Command, fields
+from odoo.tests import common, new_test_user
 
 
 class TestFiscalPosition(common.TransactionCase):
@@ -130,3 +130,33 @@ class TestFiscalPosition(common.TransactionCase):
             "2017-06-01",
             "2017-09-30",
         )
+
+    def test_fiscal_year_read_by_billing_and_readonly_users(self):
+        """Users who number invoices or read the accounting see the fiscal years.
+
+        Odoo computes the fiscal year of a journal entry for its sequence
+        (``compute_fiscalyear_dates``): without read access an Invoicing user
+        cannot open or post an invoice.
+        """
+        company = self.env.ref("base.main_company")
+        self.env["account.fiscal.year"].create(
+            {
+                "name": "6 month 2017",
+                "date_from": "2017-01-01",
+                "date_to": "2017-06-30",
+                "company_id": company.id,
+            }
+        )
+        groups = ("account.group_account_invoice", "account.group_account_readonly")
+        for group in groups:
+            user = new_test_user(
+                self.env,
+                login=f"fy_{group.split('.')[1]}",
+                groups=f"base.group_user,{group}",
+                company_id=company.id,
+                company_ids=[Command.set(company.ids)],
+            )
+            res = company.with_user(user).compute_fiscalyear_dates(
+                fields.Date.from_string("2017-03-01")
+            )
+            self.assertEqual(res["date_to"], fields.Date.from_string("2017-06-30"))
